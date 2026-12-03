@@ -133,6 +133,8 @@ macro(EnableStrictCompilation_Platform_Windows)
     endif()
 endmacro()
 
+macro(EnableStrictCompilation_Platform_WindowsStore)
+endmacro()
 
 macro(EnableStrictCompilation_Compiler_MSVC)
     set(extraflags
