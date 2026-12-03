@@ -686,11 +686,11 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
     if "JAVA_HOME" in os.environ:
         os.environ.pop("JAVA_HOME")
     studiobin = _download_or_get_binary("studio", sdkpath, download_android_studio)
-    sdkmanager = _download_or_get_binary("sdkmanager", sdk_root, download_android_sdk_manager)
+    androidcli = _download_or_get_binary("android", sdk_root, download_android_sdk_manager)
     java = _download_or_get_binary("java", sdkpath)
 
     runenv = os.environ.copy()
-    runenv["PATH"] = os.pathsep.join([str(java.parent), str(sdkmanager.parent), runenv["PATH"]])
+    runenv["PATH"] = os.pathsep.join([str(java.parent), str(androidcli.parent), runenv["PATH"]])
     runenv["ANDROID_SDK_HOME"] = (sdk_root / "tmp").as_posix()
     runenv["ANDROID_USER_HOME"] = (sdk_root / "tmp").as_posix()
     runenv["JAVA_HOME"] = java.parent.parent.as_posix()
@@ -704,19 +704,19 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
         f"platforms;android-{ANDROID_SDK_VERSION}",
     ]
 
-    def accept_sdk_licenses(sdkmanager: Path, sdk_root: Path) -> None:
-        # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"]))
-        proc = subprocess.Popen([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"], stdin=subprocess.PIPE, env=runenv)
-        while proc.poll() is None:
-            time.sleep(1)
-            proc.communicate(input=b"y\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\n")
+    # def accept_sdk_licenses(androidcli: Path, sdk_root: Path) -> None:
+    #    # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"]))
+    #    proc = subprocess.Popen([androidcli.as_posix(), "sdk", f"--sdk_root={sdk_root}", "--licenses"], stdin=subprocess.PIPE, env=runenv)
+    #    while proc.poll() is None:
+    #        time.sleep(1)
+    #        proc.communicate(input=b"y\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\n")
 
-    accept_sdk_licenses(sdkmanager, sdk_root)
+    # accept_sdk_licenses(sdkmanager, sdk_root)
 
     if any(p.split(";", maxsplit=1)[0] not in dirs for p in packages):
         # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root.as_posix()}", *packages]))
-        subprocess.check_call([sdkmanager.as_posix(), f"--sdk_root={sdk_root.as_posix()}", *packages], env=runenv)
-        accept_sdk_licenses(sdkmanager, sdk_root)
+        subprocess.check_call([androidcli.as_posix(), "sdk", f"--sdk_root={sdk_root.as_posix()}", *packages], env=runenv)
+        # accept_sdk_licenses(androidcli, sdk_root)
 
     ndk_home = (max((sdk_root / "ndk").glob("*"))).absolute()
     return {
@@ -736,7 +736,7 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
         "jarsigner": _download_or_get_binary("jarsigner", sdkpath),
         "java": java,
         "studio": studiobin,
-        "sdkmanager": sdkmanager,
+        "androidcli": androidcli,
         "cmake_toolchain_file": ndk_home / "build/cmake/android.toolchain.cmake",
     }
 

@@ -214,7 +214,7 @@ macro(EnableStrictCompilation_Platform_MINGW)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL OFF)
     _FixFlags(CMAKE_C_FLAGS APPEND -Wa,-mbig-obj)
-    _FixFlags(CMAKE_CXX_FLAGS APPEND -EHsc)  # C++ Exceptions
+    #_FixFlags(CMAKE_CXX_FLAGS APPEND -EHsc)  # C++ Exceptions
 endmacro()
 
 macro(EnableStrictCompilation_Platform_APPLE)
@@ -386,6 +386,9 @@ macro(EnableStrictCompilation)
     endif()
     if (APPLE)
         set(Platform "APPLE")
+    endif()
+    if (EMSCRIPTEN)
+        set(Platform "EMSCRIPTEN")
     endif()
 
     file(TIMESTAMP "${BuildEnvCMAKE_LOCATION}/BuildEnv.cmake" filetime)
