@@ -238,7 +238,6 @@ macro(EnableStrictCompilation_Compiler_ClangORGNU)
         -Wextra
         -pedantic
         -pedantic-errors
-        #-pthread
         # Remove unused code
         -ffunction-sections
         -fdata-sections
