@@ -122,13 +122,14 @@ macro(EnableStrictCompilation_Platform_ANDROID)
     set(CMAKE_CXX_COMPILE_OPTIONS_IPO "-flto=full")
 endmacro()
 
-macro(EnableStrictCompilation_Platform_WIN32)
+macro(EnableStrictCompilation_Platform_Windows)
     _FixFlags(CMAKE_C_FLAGS APPEND -DWIN32=1 -D_WINDOWS=1 -DWIN32_LEAN_AND_MEAN=1)
     _FixFlags(CMAKE_C_FLAGS APPEND -DNOMINMAX=1)
     if (DEFINED ENV{INCLUDE})
         include_directories(SYSTEM $ENV{INCLUDE})
     endif()
 endmacro()
+
 
 macro(EnableStrictCompilation_Compiler_MSVC)
     set(extraflags
