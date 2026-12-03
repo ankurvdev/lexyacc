@@ -26,11 +26,11 @@ UBUNTU_VERSION=$(lsb_release --release --short)
 # Configure package repository for clang toolchain.
 sudo mkdir -p -m 755 /etc/apt/keyrings
 wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/llvm-snapshot.gpg
-apt-add-repository "deb [signed-by=/etc/apt/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/${UBUNTU_CODENAME}/ llvm-toolchain-${UBUNTU_CODENAME}-${CLANG_VERSION} main"
+echo "deb [signed-by=/etc/apt/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/${UBUNTU_CODENAME}/ llvm-toolchain-${CLANG_VERSION} main" >> /etc/apt/sources.list
 
 # CMake repositoryn for latest cmake
 wget -qO- https://apt.kitware.com/keys/kitware-archive-latest.asc | sudo gpg --dearmor -o /etc/apt/keyrings/kitware-archive-latest.gpg
-apt-add-repository "deb [signed-by=/etc/apt/keyrings/kitware-archive-latest.gpg] https://apt.kitware.com/ubuntu/ ${UBUNTU_CODENAME} main"
+echo "deb [signed-by=/etc/apt/keyrings/kitware-archive-latest.gpg] https://apt.kitware.com/ubuntu/ ${UBUNTU_CODENAME} main" >> /etc/apt/sources.list
 
 echo "-- Configure package repository for gcc toolchain"
 # https://wiki.ubuntu.com/ToolChain
