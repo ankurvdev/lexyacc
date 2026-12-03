@@ -716,7 +716,7 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
     if any(p.split(";", maxsplit=1)[0] not in dirs for p in packages):
         # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root.as_posix()}", *packages]))
         subprocess.check_call(
-            [androidcli.as_posix(), "sdk", "--no-metrics", f"--sdk_root={sdk_root.as_posix()}", "install", *packages], env=runenv
+            [androidcli.as_posix(), "--no-metrics", f"--sdk={sdk_root.as_posix()}", "sdk", "install", *packages], env=runenv
         )
         # accept_sdk_licenses(androidcli, sdk_root)
 
