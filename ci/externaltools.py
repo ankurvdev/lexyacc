@@ -1,4 +1,4 @@
-#!/usr/bin/python3  # noqa: EXE001
+#!/usr/bin/python3
 # cppforge-sync
 import argparse
 import contextlib
@@ -21,12 +21,12 @@ import zipfile
 from collections.abc import Callable, Generator
 from os import _Environ
 from pathlib import Path
-from typing import Any
+from typing import Any, override
 
 EMSDK_VERSION = "latest"
 # EMSDK_VERSION = "3.1.67"  # Fmt fails to compile with 3.1.68+" https://github.com/emscripten-core/emsdk/issues/1480
 # ANDROID_NDK_VERSION = "27.3.13750724" LTS
-ANDROID_NDK_VERSION = "29.0.14206865"
+ANDROID_NDK_VERSION = "30.0.16248370"
 ANDROID_SDK_VERSION = 36
 ANDROID_MIN_SDK_VERSION = 28
 NODE_LATEST = "latest"  # latest-v20.x
@@ -142,6 +142,7 @@ class HTMLUrlExtractor(html.parser.HTMLParser):
         super().__init__()
         self.feed(text)
 
+    @override
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "a":
             self.text = ""
@@ -227,10 +228,6 @@ def get_bin_path(default_path: Path | None = None) -> Path | None:
 
 def get_vcpkg_root(default_path: Path | None = None) -> Path | None:
     return get_path_var("VCPKG_ROOT", default_path)
-
-
-def is_linux_march_native() -> bool:
-    return os.environ.get("CPPFORGE_DISABLE_MARCH_NATIVE", "0").lower() not in {"1", "on", "yes", "true", "t", "y"}
 
 
 def get_vcpkg_port_tool(vcpkg_root: Path, packname: str, binname: str) -> Path | None:
@@ -689,11 +686,11 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
     if "JAVA_HOME" in os.environ:
         os.environ.pop("JAVA_HOME")
     studiobin = _download_or_get_binary("studio", sdkpath, download_android_studio)
-    sdkmanager = _download_or_get_binary("sdkmanager", sdk_root, download_android_sdk_manager)
+    androidcli = _download_or_get_binary("android", sdk_root, download_android_sdk_manager)
     java = _download_or_get_binary("java", sdkpath)
 
     runenv = os.environ.copy()
-    runenv["PATH"] = os.pathsep.join([str(java.parent), str(sdkmanager.parent), runenv["PATH"]])
+    runenv["PATH"] = os.pathsep.join([str(java.parent), str(androidcli.parent), runenv["PATH"]])
     runenv["ANDROID_SDK_HOME"] = (sdk_root / "tmp").as_posix()
     runenv["ANDROID_USER_HOME"] = (sdk_root / "tmp").as_posix()
     runenv["JAVA_HOME"] = java.parent.parent.as_posix()
@@ -707,21 +704,23 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
         f"platforms;android-{ANDROID_SDK_VERSION}",
     ]
 
-    def accept_sdk_licenses(sdkmanager: Path, sdk_root: Path) -> None:
-        # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"]))
-        proc = subprocess.Popen([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"], stdin=subprocess.PIPE, env=runenv)
-        while proc.poll() is None:
-            time.sleep(1)
-            proc.communicate(input=b"y\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\n")
+    # def accept_sdk_licenses(androidcli: Path, sdk_root: Path) -> None:
+    #    # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root}", "--licenses"]))
+    #    proc = subprocess.Popen([androidcli.as_posix(), "sdk", f"--sdk_root={sdk_root}", "--licenses"], stdin=subprocess.PIPE, env=runenv)
+    #    while proc.poll() is None:
+    #        time.sleep(1)
+    #        proc.communicate(input=b"y\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny\n")
 
-    accept_sdk_licenses(sdkmanager, sdk_root)
+    # accept_sdk_licenses(sdkmanager, sdk_root)
 
     if any(p.split(";", maxsplit=1)[0] not in dirs for p in packages):
         # print(shlex.join([sdkmanager.as_posix(), f"--sdk_root={sdk_root.as_posix()}", *packages]))
-        subprocess.check_call([sdkmanager.as_posix(), f"--sdk_root={sdk_root.as_posix()}", *packages], env=runenv)
-        accept_sdk_licenses(sdkmanager, sdk_root)
+        subprocess.check_call(
+            [androidcli.as_posix(), "--no-metrics", f"--sdk={sdk_root.as_posix()}", "sdk", "install", *packages], env=runenv
+        )
+        # accept_sdk_licenses(androidcli, sdk_root)
 
-    ndk_home = (sorted((sdk_root / "ndk").glob("*"))[-1]).absolute()
+    ndk_home = (max((sdk_root / "ndk").glob("*"))).absolute()
     return {
         "env": {
             "PATH": [java.parent],
@@ -739,7 +738,7 @@ def get_android_toolchain(_expiry: int = 30) -> dict[str, str | Path | _Environ[
         "jarsigner": _download_or_get_binary("jarsigner", sdkpath),
         "java": java,
         "studio": studiobin,
-        "sdkmanager": sdkmanager,
+        "androidcli": androidcli,
         "cmake_toolchain_file": ndk_home / "build/cmake/android.toolchain.cmake",
     }
 
@@ -802,8 +801,11 @@ def init_toolchain(
             "emscripten": get_emscripten_toolchain,
             "msvc": get_portable_msvc_toolchain,
             "visualstudio": get_visualstudio_toolchain,
+            "musl": lambda x: {},
         }
         info = func_map[toolchain](expiry)
+        if not info:
+            return info
         envvarsf.write_text(json.dumps(info, cls=CustomEncoder, indent=2))
     return init_envvars_from_file(toolchain, envvarsf, environ)
 
@@ -831,7 +833,7 @@ def get_win_mingw_toolchain(_expiry: int = 30) -> Path:
 def get_portable_msvc_toolchain(  # noqa: PLR0912, PLR0915, C901
     expiry: int = 30,
 ) -> dict[str, str | Path | _Environ[str] | dict[str, Path]]:
-    manifest_url = "https://aka.ms/vs/17/release/channel"
+    manifest_url = "https://aka.ms/vs/18/stable/channel"
     output_dir = get_bin_path() / "msvc"
     now = datetime.datetime.now(tz=datetime.timezone.utc)
 
@@ -999,22 +1001,25 @@ def get_portable_msvc_toolchain(  # noqa: PLR0912, PLR0915, C901
 
     # download msi files
     for pkg in sdk_packages:
-        payload = first(sdk_pkg["payloads"], lambda p, pkg=pkg: p["fileName"] == f"Installers\\{pkg}")
-        f = download_progress(payload["url"], payload["sha256"], fname=pkg)
-        msi.append(f)
-        cabs += list(get_msi_cabs(f))
+        try:
+            payload = first(sdk_pkg["payloads"], lambda p, pkg=pkg: p["fileName"] == f"Installers/{pkg}")
+            f = download_progress(payload["url"].replace(" ", "%20"), payload["sha256"], fname=pkg)
+            msi.append(f)
+            cabs += list(get_msi_cabs(f))
+        except Exception:
+            raise
 
     # download .cab files
     for pkg in cabs:
-        payload = first(sdk_pkg["payloads"], lambda p, pkg=pkg: p["fileName"] == f"Installers\\{pkg}")
-        download_progress(payload["url"], payload["sha256"], fname=pkg)
+        payload = first(sdk_pkg["payloads"], lambda p, pkg=pkg: p["fileName"] == f"Installers/{pkg}")
+        download_progress(payload["url"].replace(" ", "%20"), payload["sha256"], fname=pkg)
 
     # run msi installers
     for m in msi:
         msiextract(m, output_dir)
 
     ### versions
-    sdk_root = output_dir / "Program Files" / "Windows Kits/10"
+    sdk_root = output_dir / "Windows Kits" / "10"
     msvcv = next(iter((output_dir / "VC/Tools/MSVC").glob("*"))).name
     sdkv = next(iter((sdk_root / "bin").glob("*"))).name
 
@@ -1024,7 +1029,7 @@ def get_portable_msvc_toolchain(  # noqa: PLR0912, PLR0915, C901
     payload = first(dbg["payloads"], lambda p: p["fileName"].endswith(".msi"))
     msi = None
     for payload in dbg["payloads"]:
-        f = download_progress(payload["url"], payload["sha256"], fname=Path(pkg) / payload["fileName"])
+        f = download_progress(payload["url"].replace(" ", "%20"), payload["sha256"], fname=Path(pkg) / payload["fileName"])
         msi = f if payload["fileName"].endswith(".msi") else msi
     msi_dir = msiextract(msi, output_dir / "temp")
     dst = output_dir / "VC/Tools/MSVC" / msvcv / f"bin/Host{host}/{target_arch}"
@@ -1039,7 +1044,7 @@ def get_portable_msvc_toolchain(  # noqa: PLR0912, PLR0915, C901
         msi = None
 
         for payload in dia["payloads"]:
-            f = download_progress(payload["url"], payload["sha256"], fname=Path(pkg) / payload["fileName"])
+            f = download_progress(payload["url"].replace(" ", "%20"), payload["sha256"], fname=Path(pkg) / payload["fileName"])
             msi = f if payload["fileName"].endswith(".msi") else msi
         msi_dir = msiextract(msi, output_dir / "temp")
         msdia = {"x86": "msdia140.dll", "x64": "amd64/msdia140.dll", "arm64": "arm/msdia140.dll"}[host]

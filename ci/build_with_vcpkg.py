@@ -52,14 +52,11 @@ def test_vcpkg_build(config: str, host_triplet: str, runtime_triplet: str, clean
             f"-DANDROID_NATIVE_API_LEVEL={externaltools.ANDROID_MIN_SDK_VERSION}",
         ] + abis[runtime_triplet]
 
-        if shutil.which("make") is not None:
-            cmakeconfigargs += ["-G", "Unix Makefiles"]
-        else:
-            cmakeconfigargs += [
-                "-G",
-                "Ninja",
-                f"-DCMAKE_MAKE_PROGRAM:FILEPATH={externaltools.get_ninja().as_posix()}",
-            ]
+        cmakeconfigargs += [
+            "-G",
+            "Ninja",
+            f"-DCMAKE_MAKE_PROGRAM:FILEPATH={externaltools.get_ninja().as_posix()}",
+        ]
     if "wasm32" in runtime_triplet:
         info = externaltools.init_toolchain("emscripten", os.environ)
         cmakeconfigargs += [
@@ -78,7 +75,7 @@ def test_vcpkg_build(config: str, host_triplet: str, runtime_triplet: str, clean
     if "windows" in runtime_triplet:
         cmakeconfigargs += [
             "-G",
-            "Visual Studio 17 2022",
+            "Visual Studio 18 2026",
             "-T",
             f"host={externaltools.DefaultArch}",
             "-A",
