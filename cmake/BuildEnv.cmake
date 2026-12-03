@@ -333,12 +333,14 @@ macro(EnableStrictCompilation_Linker_ClangORGNU)
     string(APPEND CMAKE_MODULE_LINKER_FLAGS " ${linker_flags} ${shlib_linker_flags}")
     string(APPEND CMAKE_EXE_LINKER_FLAGS " ${linker_flags}")
 endmacro()
-macro(EnableStrictCompilation_Linker_Clang)
+
+macro(EnableStrictCompilation_Linker_LLD)
     EnableStrictCompilation_Linker_ClangORGNU()
 endmacro()
 macro(EnableStrictCompilation_Linker_GNU)
     EnableStrictCompilation_Linker_ClangORGNU()
 endmacro()
+
 
 macro(EnableStrictCompilation_Linker_AppleClang)
     #string(APPEND linker_flags "-Wl,-dead_strip,-dead_strip_dylibs") # Remove unused code sections
