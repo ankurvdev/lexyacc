@@ -347,6 +347,9 @@ macro(EnableStrictCompilation_Linker_AppleClang)
     string(APPEND CMAKE_EXE_LINKER_FLAGS " ${linker_flags}")
 endmacro()
 
+macro(EnableStrictCompilation_Linker_MSVC)
+endmacro()
+
 macro(EnableStrictCompilationDelegate_ what value)
     if (COMMAND EnableStrictCompilation_${what}_${value})
         cmake_language(CALL EnableStrictCompilation_${what}_${value})
