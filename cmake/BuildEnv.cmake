@@ -238,7 +238,7 @@ macro(EnableStrictCompilation_Compiler_ClangORGNU)
         -Wextra
         -pedantic
         -pedantic-errors
-        -pthread
+        #-pthread
         # Remove unused code
         -ffunction-sections
         -fdata-sections
@@ -356,10 +356,12 @@ macro(EnableStrictCompilation_Linker_MSVC)
 endmacro()
 
 macro(EnableStrictCompilationDelegate_ what value)
-    if (COMMAND EnableStrictCompilation_${what}_${value})
-        cmake_language(CALL EnableStrictCompilation_${what}_${value})
-    else()
-        message(FATAL_ERROR "EnableStrictCompilation_${what}_${value} not found")
+    if (NOT "${value}" STREQUAL "")
+        if (COMMAND EnableStrictCompilation_${what}_${value})
+            cmake_language(CALL EnableStrictCompilation_${what}_${value})
+        else()
+            message(FATAL_ERROR "EnableStrictCompilation_${what}_${value} not found")
+        endif()
     endif()
 endmacro()
 
