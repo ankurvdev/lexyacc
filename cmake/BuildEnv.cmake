@@ -102,6 +102,9 @@ macro(InitClangDIntellisense)
     set_property(GLOBAL PROPERTY CLANGD_INITIALIZED ON)
 endmacro()
 
+macro(EnableStrictCompilation_Platform_Linux)
+endmacro()
+
 macro(EnableStrictCompilation_Platform_EMSCRIPTEN)
     _FixFlags(CMAKE_C_FLAGS APPEND -pthread -Wno-limited-postlink-optimizations -sASYNCIFY)
     # string(APPEND CMAKE_LINKER_FLAGS " -Wl,-u,htonl -Wl,-u,htons")
