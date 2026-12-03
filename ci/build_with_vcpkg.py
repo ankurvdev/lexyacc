@@ -77,8 +77,6 @@ def test_vcpkg_build(config: str, host_triplet: str, runtime_triplet: str, clean
 
     if "windows" in runtime_triplet:
         cmakeconfigargs += [
-            "-G",
-            "Visual Studio 17 2022",
             "-T",
             f"host={externaltools.DefaultArch}",
             "-A",
