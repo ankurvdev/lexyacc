@@ -47,6 +47,8 @@ def test_vcpkg_build(config: str, host_triplet: str, runtime_triplet: str, clean
         }
 
         cmakeconfigargs += [
+            "-G",
+            "Ninja",
             f"-DCMAKE_TOOLCHAIN_FILE:PATH={info['cmake_toolchain_file'].as_posix()}",
             "-DANDROID=1",
             f"-DANDROID_NATIVE_API_LEVEL={externaltools.ANDROID_MIN_SDK_VERSION}",
