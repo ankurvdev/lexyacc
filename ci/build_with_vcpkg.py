@@ -47,21 +47,16 @@ def test_vcpkg_build(config: str, host_triplet: str, runtime_triplet: str, clean
         }
 
         cmakeconfigargs += [
-            "-G",
-            "Ninja",
             f"-DCMAKE_TOOLCHAIN_FILE:PATH={info['cmake_toolchain_file'].as_posix()}",
             "-DANDROID=1",
             f"-DANDROID_NATIVE_API_LEVEL={externaltools.ANDROID_MIN_SDK_VERSION}",
         ] + abis[runtime_triplet]
 
-        if shutil.which("make") is not None:
-            cmakeconfigargs += ["-G", "Unix Makefiles"]
-        else:
-            cmakeconfigargs += [
-                "-G",
-                "Ninja",
-                f"-DCMAKE_MAKE_PROGRAM:FILEPATH={externaltools.get_ninja().as_posix()}",
-            ]
+        cmakeconfigargs += [
+            "-G",
+            "Ninja",
+            f"-DCMAKE_MAKE_PROGRAM:FILEPATH={externaltools.get_ninja().as_posix()}",
+        ]
     if "wasm32" in runtime_triplet:
         info = externaltools.init_toolchain("emscripten", os.environ)
         cmakeconfigargs += [
