@@ -219,7 +219,7 @@ namespace zzNAMESPACEzz::impl { class Scanner; }
 }
 
 %define api.value.type variant
-%define parse.assert
+%define parse.assert false
 
 zzYACCzz
 
