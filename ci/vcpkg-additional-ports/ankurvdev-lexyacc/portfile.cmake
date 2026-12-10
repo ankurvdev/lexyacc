@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ankurvdev/lexyacc
-    REF "c1cdd05cdca919fe8d464d506095bf11e2123319"
-    SHA512 4a45ee5474c6ee3ebaba03f7f93d37b37baf8acba66c66748e20a836b0eea0d5df97cb8d501ff51fa03c2d09fa9c4261daf4e63b258886d253b58607d236a9ee
+    REF "657210889f54bdb480cfc8647184a4c4bafda2f1"
+    SHA512 d6fa504b4d1f26ddb805ee54fa34c4c6a8bf0733b2a31f6c8f28d31c6b1239405f566121bfb575e63d1fd27ce6e1021ccd9454ebfbd5373bdefafa8e01589c9a
     HEAD_REF main)
 
 vcpkg_cmake_configure(
